@@ -32,3 +32,9 @@ variable "admin_password" {
   type        = string
   description = "Password for the VM admin user"
 }
+
+variable "backend_pool_ids" {
+  description = "Map of LB backend pool IDs"
+  type        = map(string)
+  default     = {}
+}

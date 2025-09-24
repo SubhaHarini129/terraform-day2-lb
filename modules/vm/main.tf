@@ -54,3 +54,46 @@ resource "azurerm_linux_virtual_machine" "vm" {
               EOF
   )
 }
+
+variable "backend_pool_id" {
+  description = "LB backend pool id"
+  type        = string
+  default     = "null"
+}
+
+# Associate NIC to LB backend pool if provided
+# resource "azurerm_network_interface_backend_address_pool_association" "nic_lb_assoc" {
+#   for_each = var.backend_pool_id != null && var.backend_pool_id != "" ? toset([var.backend_pool_id]) : []
+
+#   network_interface_id    = azurerm_network_interface.vm_nic.id
+#   ip_configuration_name   = "internal"
+#   backend_address_pool_id = each.value
+# }
+
+# resource "azurerm_network_interface_backend_address_pool_association" "nic_lb_assoc" {
+#   network_interface_id    = azurerm_network_interface.vm_nic.id
+#   ip_configuration_name   = "internal"
+#   backend_address_pool_id = azurerm_lb_backend_address_pool.backend_pool.id
+# }
+
+# resource "azurerm_network_interface_backend_address_pool_association" "nic_lb_assoc" {
+#   for_each = toset(var.backend_pool_ids)
+
+#   network_interface_id    = azurerm_network_interface.vm_nic.id
+#   ip_configuration_name   = "internal"
+#   backend_address_pool_id = each.value
+# }
+# resource "azurerm_network_interface_backend_address_pool_association" "nic_lb_assoc" {
+#   for_each = toset(var.backend_pool_ids)
+
+#   network_interface_id    = azurerm_network_interface.vm_nic.id
+#   ip_configuration_name   = "internal"
+#   backend_address_pool_id = each.value
+# }
+resource "azurerm_network_interface_backend_address_pool_association" "nic_lb_assoc" {
+  for_each = var.backend_pool_ids
+
+  network_interface_id    = azurerm_network_interface.vm_nic.id
+  ip_configuration_name   = "internal"
+  backend_address_pool_id = each.value
+}
